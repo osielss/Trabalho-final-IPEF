@@ -1,0 +1,679 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{inputenc} 
+\usepackage[lmargin=2cm,tmargin=2cm,rmargin=2cm,bmargin=2cm]{geometry} 
+\usepackage[singlespacing]{setspace}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel} 
+\usepackage{lmodern}
+\usepackage{times}  
+\usepackage{graphicx,xcolor,comment,enumerate,multirow,multicol} 
+\usepackage{indentfirst}  
+\usepackage{amsmath,amsthm,amsfonts,amssymb,dsfont,mathtools}
+\usepackage[labelfont=bf]{caption}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{url}
+\usepackage{appendix}
+\usepackage{listings}
+\usepackage[pdftex, colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue]{hyperref}
+
+% ----------------------------------------------------------
+% Configuração de Cores e Estilo do Código
+% ----------------------------------------------------------
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.4,0.4,0.4}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.97}
+
+% ----------------------------------------------------------
+% Configuração das cores para as equações
+% ----------------------------------------------------------
+\definecolor{corVar}{HTML}{2E7D32}   % Verde (variável / numerador)
+\definecolor{corOp}{HTML}{D32F2F}    % Vermelho (traço da fração / operador)
+\definecolor{corFunc}{HTML}{1565C0}  % Azul (denominador / função numpy)
+
+\lstdefinestyle{pystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=6pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{black!20}
+}
+
+% --- Estilo dedicado para exibição de arquivos de dados (.csv) ---
+\definecolor{csvback}{rgb}{0.98, 0.98, 0.96}    % Fundo levemente distinto do Python
+\definecolor{csvborder}{rgb}{0.65, 0.70, 0.75}  % Borda discreta
+\definecolor{csvdelim}{rgb}{0.0, 0.45, 0.55}    % Destaque para o separador ';'
+
+\lstdefinestyle{csvstyle}{
+    backgroundcolor=\color{csvback},
+    basicstyle=\fontfamily{lmtt}\selectfont\small\color{black!85},
+    numberstyle=\tiny\color{codegray},
+    numbers=left,
+    numbersep=6pt,
+    breaklines=true,
+    keepspaces=true,
+    showstringspaces=false,
+    frame=lines,                                % Linhas apenas no topo e na base
+    framerule=0.8pt,
+    rulecolor=\color{csvborder},
+    literate={;}{{\textcolor{csvdelim}{\textbf{;}}}}1
+             {á}{{\'a}}1 {ã}{{\~a}}1 {ç}{{\c{c}}}1 {õ}{{\~o}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {Â}{{\^A}}1 {ê}{{\^e}}1 {ô}{{\^o}}1
+}
+
+\lstset{
+    style=pystyle,
+    language=Python,
+    extendedchars=true,
+    inputencoding=utf8,
+    literate=
+        {±}{{$\pm$}}1
+        {°}{{$^\circ$}}1
+        {²}{{$^2$}}1 {³}{{$^3$}}1 {⁴}{{$^4$}}1
+        {á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1
+        {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1
+        {ó}{{\'o}}1 {õ}{{\~o}}1 {ô}{{\^o}}1
+        {ú}{{\'u}}1 {ç}{{\c{c}}}1
+        {Á}{{\'A}}1 {À}{{\`A}}1 {Ã}{{\~A}}1 {Â}{{\^A}}1
+        {É}{{\'E}}1 {Ê}{{\^E}}1 {Í}{{\'I}}1
+        {Ó}{{\'O}}1 {Õ}{{\~O}}1 {Ô}{{\^O}}1
+        {Ú}{{\'U}}1 {Ç}{{\c{C}}}1
+}
+
+% ----------------------------------------------------------
+% Início do documento
+% ----------------------------------------------------------
+\begin{document}
+
+\begin{center}
+\LARGE {\bf Python para tratamento de dados de física experimental 1} \\
+\vspace{0.20cm}
+\large {Osiel da Silva Santos$^1$, Guilherme Colherinhas de Oliveira$^2$}
+\vspace{0.25cm}\\
+\small {osiel@discente.ufg.br$^1$\\ gcolherinhas@ufg.br$^2$} \\
+\end{center}
+
+\hrulefill
+\begin{abstract}
+Este trabalho apresenta um guia computacional em Python para o tratamento estatístico de dados em Física Experimental~1, utilizando as bibliotecas \texttt{pandas} e \texttt{numpy} em ambiente Jupyter Notebook. A metodologia abrange a leitura não destrutiva de arquivos \texttt{.csv} com metadados, a tradução modular das equações de incertezas (tipos A, B e C), o cálculo da média ponderada e o teste de compatibilidade pelo fator de discrepância $k$. O fluxo foi validado no experimento de determinação da aceleração da gravidade local por pêndulo simples com três comprimentos distintos, resultando em $\bar{g}_p = (9{,}933 \pm 0{,}067)~\text{m/s}^2$, compatível tanto internamente quanto com o valor de referência local ($k_{PR} = 2{,}25 \leq 2{,}5$).
+
+\vspace{0.2cm}
+\noindent\textbf{Palavras-chave}: Física Experimental, Python, Tratamento de Dados, Propagação de Incertezas, Pêndulo Simples.
+\end{abstract}
+\hrulefill
+
+\section{Introdução}
+
+O laboratório de física experimental é uma aplicação direta da teoria de erros, sendo o tratamento adequado dos dados obtidos de suma importância para validar modelos físicos e quantificar a confiabilidade das medições~\cite{taylor2012, apostila_ifufg}. Em cursos introdutórios de laboratório, compreender tanto a origem física das incertezas quanto os procedimentos estatísticos de análise é etapa fundamental da formação científica.
+
+Um exemplo clássico desse vínculo entre teoria e experimentação é o pêndulo simples, utilizado desde os estudos de Galileu Galilei para investigar o isocronismo das oscilações e determinar a aceleração da gravidade local $g$. Considerando uma massa pontual suspensa por um fio inextensível de comprimento $l$ e massa desprezível, a dinâmica angular $\theta(t)$ do sistema é regida pela equação diferencial ordinária~\cite{nussenzveig2014}:
+\begin{equation}
+    \frac{d^2\theta}{dt^2} + \frac{g}{l}\sin\theta = 0.
+    \label{eq:edo_pendulo}
+\end{equation}
+Na aproximação de pequenas amplitudes angulares ($\sin\theta \approx \theta$), a Eq.~(\ref{eq:edo_pendulo}) reduz-se à equação do oscilador harmônico simples, $\frac{d^2\theta}{dt^2} + \frac{g}{l}\theta = 0$, cuja solução fornece o período de oscilação $T = 2\pi\sqrt{l/g}$~\cite{nussenzveig2014}. Essa aproximação traz uma implicação experimental direta: no regime de pequenos ângulos, o período independe da massa e da amplitude, permitindo estimar $g$ a partir de $l$ e $T$, ao passo que amplitudes maiores introduzem desvios sistemáticos no modelo.
+
+Na prática da disciplina de Física Experimental 1, o tratamento estatístico manual de dezenas de medições repetidas pode tornar o processo lento e suscetível a erros de digitação ou arredondamento, além de frequentemente levar à edição manual de arquivos brutos de dados (\texttt{.csv}) contendo metadados. No caso estudado neste trabalho, será mostrada a aplicação do recurso computacional Python para realizar esse tratamento de forma automatizada, reprodutível e não destrutiva, utilizando as bibliotecas \texttt{pandas} e \texttt{numpy}~\cite{asimov_bibliotecas}. O restante do trabalho está organizado da seguinte forma: a Seção~2 apresenta os objetivos do guia; a Seção~3 detalha o ambiente computacional, a leitura dos dados brutos e a tradução das equações metrológicas em código; e a Seção~4 sintetiza os resultados obtidos e as conclusões.
+
+\section{Objetivos}
+
+O objetivo geral deste trabalho é fornecer ao aluno de física experimental ferramentas computacionais para o tratamento estatístico dos dados coletados em laboratório, utilizando as bibliotecas Python \texttt{numpy} e \texttt{pandas} para trazer mais praticidade e reprodutibilidade aos cálculos da disciplina.
+
+Como objetivos específicos, busca-se:
+\begin{itemize}
+    \item apresentar o ambiente Jupyter Notebook e boas práticas para a preservação dos dados experimentais;
+    \item estruturar a leitura adequada de arquivos brutos no formato \texttt{.csv} contendo metadados;
+    \item demonstrar a tradução computacional do modelo de medição, da obtenção e propagação de incertezas (tipos A, B e C), da média ponderada e do fator de discrepância;
+    \item validar o fluxo proposto em um estudo de caso real de medição da aceleração da gravidade local.
+\end{itemize}
+
+% TODO: Adicionar objetivos específicos.
+
+\section{Desenvolvimento}
+
+\subsection{Ambiente de desenvolvimento}
+
+Os códigos tratados neste guia podem ser executados em um ambiente Jupyter Notebook (\texttt{.ipynb}), em nuvem através do Google Colab ou localmente na máquina do aluno. Os blocos de código que serão tratados aqui não exigem muito poder computacional; portanto, podem ser executados sem problemas na maioria das máquinas, desde que em uma IDE (\textit{Integrated Development Environment}, ou Ambiente de Desenvolvimento Integrado) ou editor de código compatível. O autor recomenda o uso do VS Code, que é compatível com os principais sistemas operacionais~\cite{treinaweb_vscode}. Alguns sistemas já vêm com a linguagem de programação Python instalada. 
+
+Caso o aluno opte por seguir o guia na sua máquina local, no sistema \textbf{Windows}, pode pressionar \texttt{Windows + r} e digitar \texttt{cmd}, o que abrirá uma janela do terminal. Nele, ao digitar o comando \texttt{python -{}-version}, o sistema deverá retornar a versão instalada do Python na máquina. Caso o aluno não tenha o Python instalado, pode instalá-lo clicando no link: \url{https://www.python.org/downloads/}~\cite{python_downloads}.
+
+No sistema \textbf{Linux}, é possível abrir o terminal ao pressionar as teclas \texttt{ctrl + alt + t} e verificar a instalação do Python através do comando \texttt{python3 -{}-version}. A instalação do Python no Linux pode variar de acordo com a distribuição; portanto, recomenda-se verificar o processo correto no link: \url{https://python.org.br/instalacao-linux/}~\cite{python_linux}.
+
+% TODO: Verificar nome desta subseção com o orientador.
+\subsubsection{Preservação dos dados brutos e centralização em Python}
+
+O aluno pode notar que os arquivos \texttt{.csv} dos dados extraídos do experimento geralmente têm linhas de metadados, como resoluções, massas e comprimentos iniciais. 
+
+Essas linhas certamente são relevantes para o tratamento estatístico, porém, por exemplo, ao fazer o cálculo da média de uma coluna de valores, esses metadados podem entrar na conta e acabar levando a um erro numérico ou do tipo \texttt{NaN}. Seria possível utilizar ferramentas de edição de textos para remover esses metadados, como o Bloco de Notas ou o GNU nano. Contudo, para mitigar possíveis alterações acidentais permanentes que comprometam o arquivo original de dados, ao longo deste guia será possível aprender a recortar e utilizar somente a parte funcional desejada (no caso, as colunas de dados experimentais).
+
+\subsection{Leitura do arquivo}
+
+O exemplo usado neste guia será o experimento de medição da gravidade local. A resolução das equações será o fio-guia para a aplicação dos métodos computacionais. Os dados foram coletados pelo autor no laboratório de física experimental 1, de acordo com os procedimentos do experimento ``D'' da apostila fornecida pelo IF-UFG~\cite[Exp.~D, p.~82]{apostila_ifufg}.
+
+Abaixo está um recorte do arquivo \texttt{.csv} bruto, que será integralmente disponibilizado juntamente ao Notebook com este manual:
+
+\begin{lstlisting}[style=csvstyle, captionpos=t, title={\footnotesize\texttt{\textbf{dados\_experimento.csv}}}]
+L1;0.90;Comprimentos do pendulo 1 em metros
+L2;1.10;Comprimentos do pendulo 2 em metros
+L3;1.30;Comprimentos do pendulo 3 em metros
+DrL;0.005;Resolucao dos comprimentos do pendulo em metros
+DrT;0.01;Resolucao dos periodos dos pendulos em segundos
+P1-T;P2-T;P3-T
+18.94;21.21;22.29
+19.14;21.04;22.63
+18.18;21.79;22.88
+18.96;21.09;20.73
+18.73;21.91;23.14
+19.38;21.28;22.76
+17.21;21.29;20.49
+18.88;21.11;23.61
+19.26;20.59;22.44
+18.36;20.68;22.86
+\end{lstlisting}
+
+A leitura de um arquivo \texttt{.csv} geralmente acontece da seguinte forma:
+
+\begin{lstlisting}[language=Python]
+import pandas as pd
+
+df_periodo_30 = pd.read_csv("dados_experimento.csv")
+
+display(df_periodo_30)
+\end{lstlisting}
+
+Porém, há dois aspectos que merecem atenção neste momento:
+\begin{itemize}
+  \item A separação dos valores ocorre por ``\texttt{;}'', e não por ``\texttt{,}''.
+  \item Há um cabeçalho com metadados.
+\end{itemize}
+
+O \texttt{pandas} lê arquivos \texttt{.csv} por padrão utilizando vírgulas como separadores~\cite{medium_pandas_csv}; portanto, deve-se utilizar o parâmetro \texttt{sep=";"} neste caso. Para excluir os metadados da leitura dos dados, deve-se usar o parâmetro \texttt{skiprows=}, no qual é necessário informar a quantidade de linhas de metadados que devem ser ignoradas; no caso de estudo, será \texttt{skiprows=5}:
+
+\begin{lstlisting}[language=Python]
+import pandas as pd
+
+df_periodo_30 = pd.read_csv("dados_experimento.csv", sep=";", skiprows=5)
+
+display(df_periodo_30)
+\end{lstlisting}
+
+\subsection{Metadados}
+
+Dados como resolução do instrumento de medição, distâncias fixas dos arranjos, temperaturas finais, comprimentos, etc. devem ser declarados como variáveis em Python. São esses dados que aparecem nas primeiras 5 linhas do \texttt{.csv} do caso de estudo, e devem ser definidos da seguinte forma:
+
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+L1 = 0.90 #Comprimentos do pendulo 1 em metros
+L2 = 1.10 #Comprimentos do pendulo 2 em metros
+L3 = 1.30 #Comprimentos do pendulo 3 em metros
+DrL = 0.005 #Resolucao dos comprimentos do pendulo em metros
+DrT = 0.01 #Resolucao dos periodos dos pendulos em segundos
+\end{lstlisting}
+
+Em Python, não é necessário explicitar o tipo de variável (número inteiro, ponto flutuante, etc.); isto poderia ser necessário em uma outra linguagem de programação~\cite{python_iluminado_tipos}.
+
+\subsection{Definição das incertezas}
+
+\subsubsection{Incerteza do tipo A}
+
+Para a definição de incerteza dos valores de período, é necessário classificar seu tipo de incerteza. Isso é feito avaliando a flutuação do conjunto dos valores obtidos. A condição para que a incerteza seja do tipo A é a seguinte~\cite[p.~35--36]{apostila_ifufg}:
+
+\begin{equation}
+    \Delta f = \frac{y_{\max} - y_{\min}}{2} > \Delta r
+    \label{eq:criterio_incerteza_tipo_A_resolucao}
+\end{equation}
+
+Podendo ser modelada computacionalmente, por exemplo, para o pêndulo 1, como:
+
+\begin{equation}
+\begin{gathered}
+    \Delta f = {\color{corOp}\frac{\textcolor{corVar}{y_{\max}} \mathbin{\textcolor{black}{-}} \textcolor{corFunc}{y_{\min}}}{\textcolor{black}{2}}} \\[4pt]
+    \Downarrow \\[4pt]
+    \text{\footnotesize\texttt{flutuacao\_T1 = (\textcolor{corVar}{df\_periodo\_30['P1-T'].max()} - \textcolor{corFunc}{df\_periodo\_30['P1-T'].min()}) \textcolor{corOp}{/} 2}}
+\end{gathered}
+\label{eq:criterio_incerteza_tipo_A_computacional}
+\end{equation}
+
+Aplicando para os pêndulos:
+
+\begin{lstlisting}[language=Python]
+# Os métodos .max() e .min() aplicados em uma coluna de dados (P1-T, P2-T, P3-T) de um dataframe (df_periodo_30) retornam o valor máximo e mínimo, respectivamente, daquela coluna.
+flutuacao_T1 = (df_periodo_30['P1-T'].max() - df_periodo_30['P1-T'].min())/2
+flutuacao_T2 = (df_periodo_30['P2-T'].max() - df_periodo_30['P2-T'].min())/2
+flutuacao_T3 = (df_periodo_30['P3-T'].max() - df_periodo_30['P3-T'].min())/2
+
+# Abaixo, a escolha de 3 casas decimais para a amostragem dos valores de flutuação foi arbitrária.
+print(f"O valor da flutuação do pêndulo 1 é de: {flutuacao_T1:.3f} s.")
+print(f"O valor da flutuação do pêndulo 2 é de: {flutuacao_T2:.3f} s.")
+print(f"O valor da flutuação do pêndulo 3 é de: {flutuacao_T3:.3f} s.")
+\end{lstlisting} 
+
+O que resultará na seguinte saída:
+
+\begin{lstlisting}
+O valor da flutuação do pêndulo 1 é de: 1.775 s.
+O valor da flutuação do pêndulo 2 é de: 1.575 s.
+O valor da flutuação do pêndulo 3 é de: 1.650 s.
+\end{lstlisting} 
+
+Como todos os valores da flutuação são maiores do que a resolução do cronômetro (0,01~s), a incerteza desta medição é do tipo A. Essa incerteza é expressa como o desvio padrão da média:
+
+\begin{equation}
+    \sigma = \frac{\sigma_s}{\sqrt{N}}
+    \label{eq:incerteza_tipo_A}
+\end{equation}
+
+Usando a biblioteca \texttt{pandas}, não é necessário modelar a Eq.~(\ref{eq:incerteza_tipo_A}), pois a própria biblioteca já possui esse cálculo embutido através do método \texttt{.sem()}:
+
+\begin{equation}
+    \sigma = {\color{corFunc}\frac{\sigma_s}{\sqrt{N}}}
+    \quad \Longrightarrow \quad
+    \texttt{u\_T1 = \textcolor{corFunc}{df\_periodo\_30['P1-T'].sem()}}
+    \label{eq:incerteza_tipo_A_computacional}
+\end{equation}
+
+Expandindo para os outros 2 pêndulos e mantendo as incertezas com dois algarismos significativos~\cite[p.~50]{apostila_ifufg}:
+
+\begin{lstlisting}[language=Python]
+u_T1 = df_periodo_30['P1-T'].sem() #Incerteza do tipo A para os períodos do pêndulo 1.
+u_T2 = df_periodo_30['P2-T'].sem() #Incerteza do tipo A para os períodos do pêndulo 2.
+u_T3 = df_periodo_30['P3-T'].sem() #Incerteza do tipo A para os períodos do pêndulo 3.
+
+# A quantidade de casas decimais dos números abaixo foi escolhida para mantê-los com 2 algarismos significativos.
+print(f"Incerteza do tipo A para os períodos do pêndulo 1 marcados no cronômetro: {u_T1:.2f} s")
+print(f"Incerteza do tipo A para os períodos do pêndulo 2 marcados no cronômetro: {u_T2:.3f} s")
+print(f"Incerteza do tipo A para os períodos do pêndulo 3 marcados no cronômetro: {u_T3:.2f} s")
+\end{lstlisting} 
+
+Resultando na seguinte saída:
+
+\begin{lstlisting}
+Incerteza do tipo A para os períodos do pêndulo 1 marcados no cronômetro: 0.13 s
+Incerteza do tipo A para os períodos do pêndulo 2 marcados no cronômetro: 0.099 s
+Incerteza do tipo A para os períodos do pêndulo 3 marcados no cronômetro: 0.14 s
+\end{lstlisting} 
+
+\subsubsection{Incerteza do tipo B}
+
+Na disciplina, define-se a classificação de uma única medida como do tipo B~\cite[p.~35--36]{apostila_ifufg}, sendo sua incerteza $u$ definida como~\cite[p.~56]{apostila_ifufg}:
+
+\begin{equation}
+    u = \frac{\Delta r}{\sqrt{3}}
+    \label{eq:incerteza_tipo_B}
+\end{equation}
+
+Sendo $\Delta r$ a resolução do instrumento de medição. No caso estudado, tem-se a incerteza de medida dos comprimentos dos pêndulos, que será a mesma para os três comprimentos. Para calcular de forma computacional, é possível modelar essa equação da seguinte forma a partir da Eq.~(\ref{eq:incerteza_tipo_B}):
+
+\begin{equation}
+    u_L = {\color{corOp}\frac{\textcolor{corVar}{\mathrm{\Delta r_L}}}{\textcolor{corFunc}{\sqrt{3}}}}
+    \quad \Longrightarrow \quad
+    \texttt{u\_L = \textcolor{corVar}{DrL} \textcolor{corOp}{/} \textcolor{corFunc}{np.sqrt(3)}}
+    \label{eq:incerteza_tipo_B_computacional}
+\end{equation}
+
+Obtendo, assim, o valor de incerteza da medição dos comprimentos de fio dos pêndulos com 2 algarismos significativos como sendo de $u_L = 0,0029~\text{m}$.
+
+\subsection{Expressão de resultados parciais}
+
+Para um conjunto de medições, o valor principal pode ser estimado através de uma média aritmética simples~\cite[p.~35--36]{apostila_ifufg}:
+
+\begin{equation}
+    \bar{y} = \frac{\Sigma y_{medido}}{n}
+    \label{eq:expressao_de_valor_principal}
+\end{equation}
+
+Portanto, a melhor estimativa da medição de uma grandeza é expressa em função do valor principal $\bar{y}$, sua incerteza associada $u_y$ e a unidade de medida~\cite[p.~35--36]{apostila_ifufg}:
+
+\begin{equation}
+    y = (\bar{y} \pm u_y)\ \text{unid.}
+    \label{eq:expressao_de_resultado}
+\end{equation}
+
+Para fazer isso com Python, primeiramente é possível declarar um \texttt{Series} cujos dados são os valores das médias das colunas de um \texttt{DataFrame} através do método \texttt{.mean()}. No caso de estudo, pretende-se obter a média das 30 medidas do período de 10 oscilações: 
+
+\begin{lstlisting}[language=Python]
+# Definindo um series (s_periodo_30_medio) composto pelas médias de um dataframe (df_periodo_30).
+s_periodo_30_medio = df_periodo_30.mean()
+\end{lstlisting} 
+
+Para exprimir as estimativas calculadas em Python, com a quantidade conveniente de casas decimais~\cite[p.~35--36]{apostila_ifufg}:
+
+\begin{lstlisting}[language=Python]
+# ATENÇÃO: A quantidade de casas decimais escolhidas nas expressões abaixo segue as recomendações do GUM e a regra da apostila do IF-UFG:
+# A incerteza deve ser expressa com dois algarismos significativos e o valor principal deve ter a mesma quantidade de casas decimais da incerteza.
+print("=== Período e incerteza de 10 oscilações de cada Pêndulo ===")
+print(f"Pêndulo 1: {s_periodo_30_medio['P1-T']:.2f} ± {u_T1:.2f} (s)")
+print(f"Pêndulo 2: {s_periodo_30_medio['P2-T']:.3f} ± {u_T2:.3f} (s)")
+print(f"Pêndulo 3: {s_periodo_30_medio['P3-T']:.2f} ± {u_T3:.2f} (s)")
+\end{lstlisting}
+
+Gerando a seguinte saída:
+
+\begin{lstlisting}
+=== Período e incerteza de 10 oscilações de cada Pêndulo ===
+Pêndulo 1: 18.89 ± 0.13 (s)
+Pêndulo 2: 20.995 ± 0.099 (s)
+Pêndulo 3: 22.59 ± 0.14 (s)
+\end{lstlisting}
+
+Agora, o objetivo é obter a expressão da estimativa do período de \textbf{uma oscilação} para cada pêndulo. Para manter valores e incertezas reunidos em uma única estrutura, optou-se pelo objeto \texttt{Series} em vez de um \texttt{DataFrame}. Por se tratar de uma estrutura unidimensional com apenas um valor escalar por grandeza, o uso do \texttt{Series} é mais adequado neste caso, pois retorna os números diretamente ao ser indexado, simplificando os cálculos posteriores e a formatação das saídas:
+
+\begin{lstlisting}[language=Python]
+s_periodo_medio = pd.Series(
+    {
+        # O operador "**" desempacota os pares (rótulo: valor) de
+        # "s_periodo_30_medio/10" diretamente neste dicionário
+        **(s_periodo_30_medio/10),
+        'u_T1': u_T1/10,
+        'u_T2': u_T2/10,
+        'u_T3': u_T3/10
+    }
+)
+\end{lstlisting}
+
+Para expressar essas estimativas com a quantidade de casas decimais correta:
+
+\begin{lstlisting}[language=Python]
+print("=== Período e incerteza de uma oscilação de cada Pêndulo ===")
+print(f"Pêndulo 1: {s_periodo_medio['P1-T']:.3f} ± {s_periodo_medio['u_T1']:.3f} (s)")
+print(f"Pêndulo 2: {s_periodo_medio['P2-T']:.4f} ± {s_periodo_medio['u_T2']:.4f} (s)")
+print(f"Pêndulo 3: {s_periodo_medio['P3-T']:.3f} ± {s_periodo_medio['u_T3']:.3f} (s)")
+\end{lstlisting}
+
+Resultando na seguinte saída:
+
+\begin{lstlisting}
+=== Período e incerteza de uma oscilação de cada Pêndulo ===
+Pêndulo 1: 1.889 ± 0.013 (s)
+Pêndulo 2: 2.0995 ± 0.0099 (s)
+Pêndulo 3: 2.259 ± 0.014 (s)
+\end{lstlisting}
+
+\subsection{Expressão do valor final e propagação de incertezas}
+
+É possível relacionar o período $T$ e o comprimento dos pêndulos $l$ para determinar o modelo de medição para o valor de $g$~\cite[Exp.~D, p.~82]{apostila_ifufg}:
+
+\begin{equation}
+    g(l, T) = 4\pi^2 \frac{l}{T^2}.
+    \label{eq:modelo_g}
+\end{equation}
+
+\subsubsection{Incerteza do tipo C}
+
+O valor de $g$ não é mensurado diretamente através de um instrumento de medição. Portanto, é necessário calcular sua incerteza propagada, que depende do modelo de medição e de derivadas parciais. Para mais informações, recomenda-se que o leitor consulte a fonte~\cite[Se{\c{c}}{\~a}o~10, p.~58]{apostila_ifufg}.
+
+Para o caso do cálculo de $g$ a partir da Eq.~(\ref{eq:modelo_g}), a incerteza será obtida através da seguinte equação:
+
+\begin{equation}
+    u_g = \bar{g} \sqrt{\left(\frac{u_l}{l} \right)^2+\left(2\frac{u_T}{T} \right)^2}
+    \label{eq:incerteza_g}
+\end{equation}
+
+Para calcular esses valores computacionalmente, é recomendado modelar uma função em Python (\texttt{def}), pois, uma vez modelada a equação, é necessário somente informar os parâmetros (variáveis $l$, $u_l$, $T$, $u_T$, $\bar{g}$) para cada pêndulo.
+
+No caso das Eqs.~(\ref{eq:modelo_g}) e (\ref{eq:incerteza_g}), é possível fazê-lo da seguinte forma: 
+
+Para calcular $g$:
+
+\begin{equation}
+\begin{gathered}
+    g(l, T) = \textcolor{corVar}{4\pi^2} {\color{corOp}\frac{\textcolor{corVar}{l}}{\textcolor{corFunc}{T^2}}} \\[4pt]
+    \Downarrow \\[4pt]
+    \text{\footnotesize\texttt{VAR\_g = \textcolor{corVar}{(4*np.pow(np.pi, 2)*VAR\_l)} \textcolor{corOp}{/} \textcolor{corFunc}{np.pow(VAR\_T, 2)}}}
+\end{gathered}
+\label{eq:modelo_g_computacional}
+\end{equation}
+
+Para determinar a incerteza propagada $u_g$:
+
+\begin{equation}
+\begin{gathered}
+    u_g = \bar{g}\, {\color{corFunc}\sqrt{{\color{corVar}\left(\frac{u_l}{l}\right)^2} \mathbin{\color{black}+} {\color{corOp}\left(2\frac{u_T}{T}\right)^2}}} \\[4pt]
+    \Downarrow \\[4pt]
+    \text{\footnotesize\texttt{VAR\_u\_g = VAR\_g * \textcolor{corFunc}{np.sqrt(}}} \\
+    \text{\footnotesize\texttt{\textcolor{corVar}{np.pow((VAR\_u\_l/VAR\_l), 2)} + \textcolor{corOp}{np.pow((2*VAR\_u\_T/VAR\_T), 2)}\textcolor{corFunc}{)}}}
+\end{gathered}
+\label{eq:incerteza_g_computacional}
+\end{equation}
+
+Definindo as funções em Python:
+
+\begin{lstlisting}[language=Python]
+# Função para obter o valor da aceleração da gravidade de acordo com o modelo de medição.
+def obter_g (VAR_l, VAR_T):
+    VAR_g = (4*np.pow(np.pi, 2)*VAR_l)/np.pow(VAR_T, 2)
+    return VAR_g
+
+# Função para estimar o valor da incerteza do tipo C para g.
+def obter_u_g (VAR_g, VAR_l, VAR_u_l, VAR_T, VAR_u_T):
+    VAR_u_g = VAR_g*np.sqrt(np.pow((VAR_u_l/VAR_l), 2) + np.pow((2*VAR_u_T/VAR_T), 2))
+    return VAR_u_g
+\end{lstlisting}
+
+Finalmente, para expressar o valor de $g$:
+
+\begin{lstlisting}[language=Python]
+# Estimando g a partir dos dados de cada pêndulo (metadados e
+# períodos de uma oscilação do objeto Series).
+g_pendulo_1 = obter_g(L1, s_periodo_medio['P1-T'])
+g_pendulo_2 = obter_g(L2, s_periodo_medio['P2-T'])
+g_pendulo_3 = obter_g(L3, s_periodo_medio['P3-T'])
+
+# Estimando a incerteza de g a partir dos dados dos valores medidos
+# e suas incertezas para cada pêndulo.
+u_g_pendulo_1 = obter_u_g(g_pendulo_1, L1, u_L, s_periodo_medio['P1-T'], s_periodo_medio['u_T1'])
+u_g_pendulo_2 = obter_u_g(g_pendulo_2, L2, u_L, s_periodo_medio['P2-T'], s_periodo_medio['u_T2'])
+u_g_pendulo_3 = obter_u_g(g_pendulo_3, L3, u_L, s_periodo_medio['P3-T'], s_periodo_medio['u_T3'])
+
+print(f"O valor de g obtido através do pêndulo 1 é: {g_pendulo_1:.2f} ± {u_g_pendulo_1:.2f} m/s²")
+print(f"O valor de g obtido através do pêndulo 2 é: {g_pendulo_2:.3f} ± {u_g_pendulo_2:.3f} m/s²")
+print(f"O valor de g obtido através do pêndulo 3 é: {g_pendulo_3:.2f} ± {u_g_pendulo_3:.2f} m/s²")
+\end{lstlisting}
+
+Obtendo os seguintes valores como saída:
+
+\begin{lstlisting}
+O valor de g obtido através do pêndulo 1 é: 9.96 ± 0.14 m/s²
+O valor de g obtido através do pêndulo 2 é: 9.852 ± 0.097 m/s²
+O valor de g obtido através do pêndulo 3 é: 10.05 ± 0.13 m/s²
+\end{lstlisting}
+
+\subsection{Teste de compatibilidade}
+
+\subsubsection{Média ponderada}
+
+Para validar o experimento, é necessário comparar os valores obtidos entre si e, se possível, comparar posteriormente o valor desta média ponderada com um valor de referência. A equação da média ponderada de $N$ valores se dá por:
+
+\begin{equation}
+    \bar{x}_p = \frac{\sum_{i=1}^{N} w_i x_i}{\sum_{i=1}^{N} w_i}
+    \label{eq:media_ponderada}
+\end{equation}
+
+Onde $w_i$ são os pesos dessa média, obtidos a partir dos valores das incertezas das medições: 
+
+\begin{equation}
+    w_i = \frac{1}{\sigma_i^2}
+    \label{eq:peso_estatistico}
+\end{equation}
+
+\textit{Nota: Aqui, $\sigma_i$ é tratado como equivalente a $u_i$; ambas as notações são para indicar a incerteza de uma medida, ou de um conjunto de medidas.}
+
+A incerteza deste valor obtido pela média se dá por:
+
+\begin{equation}
+    \sigma_p = \frac{1}{\sqrt{\sum_{i=1}^{N} w_i}}
+    \label{eq:incerteza_media_ponderada}
+\end{equation}
+
+Modelagem da Eq.~(\ref{eq:media_ponderada}):
+
+\begin{equation}
+\begin{gathered}
+    \bar{x}_p = {\color{corOp}\frac{\textcolor{corFunc}{\sum_{i=1}^{N} w_i x_i}}{\textcolor{corVar}{\sum_{i=1}^{N} w_i}}} \\[4pt]
+    \Downarrow \\[4pt]
+    \text{\footnotesize\texttt{media = \textcolor{corFunc}{sum(w * x for w, x in zip(pesos, valores))} \textcolor{corOp}{/} \textcolor{corVar}{soma\_pesos}}}
+\end{gathered}
+\label{eq:media_ponderada_computacional}
+\end{equation}
+
+Para a Eq.~(\ref{eq:peso_estatistico}):
+
+\begin{equation}
+\begin{gathered}
+    w_i = {\color{corOp}\frac{\textcolor{black}{1}}{{\textcolor{corVar}{\sigma_i}}^{\textcolor{corFunc}{2}}}} \\[4pt]
+    \Downarrow \\[4pt]
+    \text{\footnotesize\texttt{pesos.append(1.0 \textcolor{corOp}{/} (\textcolor{corFunc}{np.pow(}\textcolor{corVar}{sigma}\textcolor{corFunc}{, 2)}))}}
+\end{gathered}
+\label{eq:peso_computacional}
+\end{equation}
+
+E, finalmente, para a Eq.~(\ref{eq:incerteza_media_ponderada}):
+
+\begin{equation}
+\begin{gathered}
+    \sigma_p = {\color{corOp}\frac{\textcolor{black}{1}}{{\color{corFunc}\sqrt{\textcolor{corVar}{\sum_{i=1}^{N} w_i}}}}} \\[4pt]
+    \Downarrow \\[4pt]
+    \text{\footnotesize\texttt{incerteza\_media = 1.0 \textcolor{corOp}{/} \textcolor{corFunc}{np.sqrt(\textcolor{corVar}{soma\_pesos})}}}
+\end{gathered}
+\label{eq:incerteza_ponderada_computacional}
+\end{equation}
+
+Nos comentários dos códigos abaixo está toda a explicação dos métodos aplicados nas listas.
+
+\begin{lstlisting}[language=Python]
+# A anotação "list[float]" (type hint) documenta que a função espera
+# listas de números reais. Usar listas permite reutilizar a função
+# para qualquer quantidade de estimativas (não apenas 3 pêndulos).
+def obter_media_ponderada(valores: list[float], incertezas: list[float]):
+    pesos = []
+    for sigma in incertezas:
+        # Validação: impede divisão por zero ou incertezas negativas
+        if sigma <= 0:
+            raise ValueError("As incertezas devem ser maiores que zero.")
+        # Calcula o peso estatístico de cada medida: w_i = 1 / sigma_i²
+        # O método ".append()" adiciona o valor do peso na lista "pesos"
+        pesos.append(1.0 / (np.pow(sigma, 2)))
+
+    # "sum()" faz a soma dos pesos da média ponderada
+    soma_pesos = sum(pesos)
+    # zip() pareia cada peso w com seu respectivo valor x no somatório
+    media = sum(w * x for w, x in zip(pesos, valores)) / soma_pesos
+    # Incerteza combinada da média ponderada: 1 / sqrt(soma dos pesos)
+    incerteza_media = 1.0 / np.sqrt(soma_pesos)
+
+    # Retorna os dois resultados juntos para atribuição direta
+    return media, incerteza_media
+
+# Passando parâmetros para a função "obter_media_ponderada()" e 
+# guardando-os em variáveis.
+g_media_ponderada, u_g_media_ponderada = obter_media_ponderada(
+    [g_pendulo_1, g_pendulo_2, g_pendulo_3], [u_g_pendulo_1, u_g_pendulo_2, u_g_pendulo_3]
+)
+
+# Exibição dos valores da média ponderada, com a quantidade correta de algarismos
+# significativos para a incerteza e de casas decimais para o valor principal.
+print(f"Valores da média ponderada: g = {g_media_ponderada:.3f} ± {u_g_media_ponderada:.3f} m/s²")
+\end{lstlisting}
+
+O código acima resulta na seguinte saída:
+
+\begin{lstlisting}
+Valores da média ponderada: g = 9.933 ± 0.067 m/s²
+\end{lstlisting}
+
+\subsubsection{Fator de discrepância}
+
+Por padrão da disciplina, deve-se avaliar a compatibilidade entre resultados de um experimento e/ou um valor de referência a partir do cálculo do \textbf{fator de discrepância} $k$. O valor de $k$ é o que irá dizer se o modelo de medição é compatível ou não com o fenômeno observado. Ao variar parâmetros e comparar os resultados entre si (como no caso da medição de $g$, ao variar o comprimento do pêndulo), ou ao comparar a média ponderada dos valores com a referência, deve-se sempre obter $k \leq 2,5$ para determinar a compatibilidade de um experimento~\cite[Cap.~11, p.~62]{apostila_ifufg}.
+
+$k$ entre duas medidas $A$ e $B$ arbitrárias, com incertezas $u_A$ e $u_B$:
+
+\begin{equation}
+    k = \frac{|\bar{A} - \bar{B}|}{\sqrt{u_A^2 + u_B^2}}
+    \label{eq:compatibilidade}
+\end{equation}
+
+Sendo assim, sua modelagem computacional:
+
+\begin{equation}
+\begin{gathered}
+    k = {\color{corOp}\frac{{\color{corVar}|\bar{A} - \bar{B}|}}{{\color{corFunc}\sqrt{{\color{black}u_A^{{\color{corOp}2}} + u_B^{{\color{corOp}2}}}}}}} \\[4pt]
+    \Downarrow \\[4pt]
+    \text{\footnotesize\texttt{VAR\_k = \textcolor{corVar}{abs(VAR\_A - VAR\_B)} \textcolor{corOp}{/}}} \\
+    \text{\footnotesize\texttt{\textcolor{corFunc}{np.sqrt(}\textcolor{corOp}{np.pow(}VAR\_u\_A\textcolor{corOp}{, 2)} + \textcolor{corOp}{np.pow(}VAR\_u\_B\textcolor{corOp}{, 2)}\textcolor{corFunc}{)}}}
+\end{gathered}
+\label{eq:compatibilidade_computacional}
+\end{equation}
+
+Esta equação em uma função Python:
+
+\begin{lstlisting}[language=Python]
+def obter_compatibilidade(VAR_A, VAR_u_A, VAR_B, VAR_u_B):
+    VAR_k = abs(VAR_A - VAR_B) / np.sqrt(np.pow(VAR_u_A, 2) + np.pow(VAR_u_B, 2))
+    return VAR_k
+\end{lstlisting}
+
+Calculando e exibindo os valores em Python, considerando o valor de referência da gravidade local segundo o IBGE~\cite{slide_experimento}:
+
+\begin{lstlisting}[language=Python]
+# Calculando o fator de discrepância (k) entre as estimativas de g
+# obtidas a partir de cada par de pêndulos
+k_12 = obter_compatibilidade(g_pendulo_1, u_g_pendulo_1, g_pendulo_2, u_g_pendulo_2)
+k_13 = obter_compatibilidade(g_pendulo_1, u_g_pendulo_1, g_pendulo_3, u_g_pendulo_3)
+k_23 = obter_compatibilidade(g_pendulo_2, u_g_pendulo_2, g_pendulo_3, u_g_pendulo_3)
+
+# Valor de referência da gravidade local e sua incerteza (m/s²), de acordo com o IBGE.
+g_REF = 9.782028
+u_g_REF = 0.000023
+
+# Compatibilidade entre a média ponderada dos pêndulos e o valor de referência
+k_PR = obter_compatibilidade(g_media_ponderada, u_g_media_ponderada, g_REF, u_g_REF)
+
+# Exibindo os resultados de compatibilidade (adimensionais) com duas casas decimais
+print(f"Compatibilidade entre os pêndulos 1 e 2: {k_12:.2f}")
+print(f"Compatibilidade entre os pêndulos 1 e 3: {k_13:.2f}")
+print(f"Compatibilidade entre os pêndulos 2 e 3: {k_23:.2f}")
+print(f"Compatibilidade entre a média ponderada dos pêndulos e o valor de referência: {k_PR:.2f}")
+\end{lstlisting}
+
+Resultando na seguinte saída:
+
+\begin{lstlisting}
+Compatibilidade entre os pêndulos 1 e 2: 0.62
+Compatibilidade entre os pêndulos 1 e 3: 0.51
+Compatibilidade entre os pêndulos 2 e 3: 1.26
+Compatibilidade entre a média ponderada dos pêndulos e o valor de referência: 2.25
+\end{lstlisting}
+
+\section{Conclusões}
+
+Conclui-se que os objetivos do presente trabalho foram alcançados, tendo sido os recursos computacionais (bibliotecas da linguagem Python) aplicados com sucesso para agilizar o tratamento estatístico dos dados. Também foi apresentada a ambientação necessária para executar as células de código contidas nesta produção, juntamente com o conceito de ``leitura não destrutiva'' dos dados do arquivo \texttt{.csv} e a modelagem computacional das equações da disciplina. O fluxo adotado mantém total conformidade com a estrutura dos relatórios da disciplina, ao obter as incertezas do tipo A e B e a expressão dos resultados parciais anteriormente à propagação das incertezas, à expressão do valor final e, por fim, ao teste de compatibilidade entre resultados. No estudo de caso, a abordagem produziu a estimativa final $\bar{g}_p = (9{,}933 \pm 0{,}067)~\text{m/s}^2$, com fatores de discrepância inferiores ao limite de compatibilidade ($k \leq 2{,}5$) tanto entre os pêndulos quanto em relação ao valor de referência local ($k_{PR} = 2{,}25$).
+
+Este guia limita-se ao escopo da disciplina de Física Experimental~1, uma vez que, em Física Experimental~2, são introduzidas outras ferramentas computacionais que não são tratadas neste trabalho. Como perspectiva para futuras atualizações, mostra-se conveniente desenvolver uma introdução ao pensamento computacional para generalização da modelagem das equações, aprofundar a modularização do código (permitindo ao estudante apenas importar e chamar as funções) e incorporar os \textit{softwares} utilizados na disciplina posterior a esta, como o SciDAVis e o Tracker.
+
+\subsection{Declaração sobre o uso de Inteligência Artificial}
+
+Ferramentas de Inteligência Artificial generativa (Google Gemini 4 Neon) foram utilizadas neste trabalho exclusivamente como recurso auxiliar de apoio editorial e técnico, restringindo-se à diagramação em \LaTeX{}, à revisão de clareza textual e concordância, e à formatação visual das equações (como o esquema de cores adotado na tradução entre notação matemática e código). A coleta de dados experimentais, a modelagem físico-matemática, a lógica computacional, as interpretações apresentadas e a integralidade do conteúdo são de exclusiva responsabilidade do autor.
+
+% ----------------------------------------------------------
+% Referências Bibliográficas (puxando de referencia.bib)
+% ----------------------------------------------------------
+\bibliographystyle{ieeetr}
+\bibliography{referencia} 
+
+\end{document}
